@@ -1,0 +1,15 @@
+name: Build PDF
+on: [push, workflow_dispatch]
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Player PDF
+        run: google-chrome --headless=new --disable-gpu --no-sandbox --virtual-time-budget=15000 --no-pdf-header-footer --print-to-pdf=mediaigra.pdf "file://$GITHUB_WORKSPACE/index.html"
+      - name: Host PDF
+        run: google-chrome --headless=new --disable-gpu --no-sandbox --virtual-time-budget=15000 --no-pdf-header-footer --print-to-pdf=mediaigra-host.pdf "file://$GITHUB_WORKSPACE/index.html#host"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mediaigra-pdf
+          path: "*.pdf"
