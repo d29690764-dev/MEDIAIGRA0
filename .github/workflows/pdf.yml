@@ -5,10 +5,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Verify page renders (no blank PDF)
+        run: |
+          google-chrome --headless=new --disable-gpu --no-sandbox --virtual-time-budget=15000 --dump-dom "file://$GITHUB_WORKSPACE/index.html" > /tmp/player.html
+          grep -q "Игровое поле" /tmp/player.html
+          grep -q "Бланк ответов" /tmp/player.html
+          google-chrome --headless=new --disable-gpu --no-sandbox --virtual-time-budget=15000 --dump-dom "file://$GITHUB_WORKSPACE/index.html#host" > /tmp/host.html
+          grep -q "Ключ ведущего" /tmp/host.html
+          grep -q "Толкунова" /tmp/host.html
       - name: Player PDF
         run: google-chrome --headless=new --disable-gpu --no-sandbox --virtual-time-budget=15000 --no-pdf-header-footer --print-to-pdf=mediaigra.pdf "file://$GITHUB_WORKSPACE/index.html"
       - name: Host PDF
         run: google-chrome --headless=new --disable-gpu --no-sandbox --virtual-time-budget=15000 --no-pdf-header-footer --print-to-pdf=mediaigra-host.pdf "file://$GITHUB_WORKSPACE/index.html#host"
+      - name: Sanity check sizes
+        run: |
+          test "$(stat -c%s mediaigra.pdf)" -gt 15000
+          test "$(stat -c%s mediaigra-host.pdf)" -gt 15000
       - uses: actions/upload-artifact@v4
         with:
           name: mediaigra-pdf
