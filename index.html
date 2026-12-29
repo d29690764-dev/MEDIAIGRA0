@@ -51,6 +51,12 @@
   .sub{text-align:center; color:#6d6459; margin:0 0 14px; font-size:14px;}
   h2{font-size:19px; border-bottom:2px solid var(--ink); padding-bottom:3px; margin:22px 0 10px;}
   ol.rules{font-size:14px; line-height:1.5; padding-left:20px; margin:8px 0;}
+  .pts{display:inline-block; font:700 12px Arial,sans-serif; border:1px solid; border-radius:5px;
+    padding:0 6px; margin:0 2px; white-space:nowrap;
+    print-color-adjust:exact; -webkit-print-color-adjust:exact;}
+  .pts.p0{color:var(--cran); background:#f7dede; border-color:var(--cran);}
+  .pts.p12{color:var(--gold-deep); background:#f6ead0; border-color:var(--gold);}
+  .pts.p24{color:var(--ok); background:#e8f4e8; border-color:var(--ok);}
   table{border-collapse:collapse; width:100%;}
   .sudoku{width:auto; margin:12px auto; border:3px solid #000; background:#fff;}
   .sudoku td{width:var(--cell); height:var(--cell); border:1px solid var(--line); text-align:center;
@@ -71,7 +77,8 @@
     background:#e8f4e8; border:1px solid var(--ok); border-radius:6px; padding:8px;}
   .form td,.form th{border:1px solid var(--line); padding:5px 8px; font-size:14px; height:27px;}
   .form th{background:#efe9dd;}
-  .qitem{margin:0 0 16px; font-size:15px; line-height:1.5; border-left:3px solid var(--gold); padding-left:12px;}
+  .qitem{margin:0 0 16px; font-size:15px; line-height:1.5; border-left:3px solid var(--gold); padding-left:12px;
+    page-break-inside:avoid;}
   .qitem .num{font-weight:700; color:var(--cran);}
   .tag{display:inline-block; font:600 11px Arial,sans-serif; border:1px solid; border-radius:999px;
     padding:1px 8px; margin:0 6px; vertical-align:1px;}
@@ -79,8 +86,8 @@
   .mlink{font-size:14px; margin-top:3px;}
   .ans{margin-top:5px; font-size:14px; color:var(--ok); background:#e8f4e8; border:1px solid #bcd9c0;
     border-radius:5px; padding:5px 9px;}
-  figure{margin:8px 0; text-align:center;}
-  figure img{max-width:100%; border:1px solid #cfc6b8; border-radius:3px;}
+  figure{margin:8px 0; text-align:center; page-break-inside:avoid;}
+  figure img{max-width:100%; max-height:320px; width:auto; border:1px solid #cfc6b8; border-radius:3px;}
   figcaption{font-size:12px; color:#6d6459; margin-top:4px;}
   .imgfail{font:13px Arial,sans-serif; color:var(--cran); background:#f7dede; border:1px dashed var(--cran);
     border-radius:5px; padding:14px; margin:6px 0;}
@@ -94,10 +101,20 @@
     body{background:#fff !important;}
     .toolbar,.no-print{display:none !important;}
     .sheet{max-width:none; margin:0; padding:0; border:0; box-shadow:none; animation:none;}
+    h1{font-size:28px;}
+    h2{font-size:17px; margin:14px 0 8px;}
+    ol.rules{font-size:13px; line-height:1.4; margin:6px 0;}
+    .sudoku{margin:8px auto;}
+    .sudoku td{width:32px; height:32px; font-size:17px;}
     .sudoku input.cell{visibility:hidden;}
     .sudoku td.blank,.sudoku td.ok,.sudoku td.bad{background:#fff !important; animation:none;}
     .sudoku.win{box-shadow:none;}
+    .form td,.form th{height:24px; font-size:13px; padding:3px 7px;}
+    .qitem{font-size:14px; margin-bottom:12px;}
+    figure img{max-height:190px;}
     a{color:var(--info); text-decoration:none;}
+    body.host .page{page-break-after:auto;}
+    body.host .page:last-child{page-break-before:always;}
   }
 </style>
 </head>
@@ -203,7 +220,10 @@ function render(){
      '<li>На каждый вопрос — 1 минута обсуждения. Ответ сдаётся на бланке.</li>'+
      '<li>Ответ — число или одно слово (именительный падеж). Число вписывается в клетку с номером вопроса.</li>'+
      '<li>Если ответ — слово, в клетку вписывается количество его букв (ь, ъ, й считаются; пробелы и дефисы — нет).</li>'+
-     '<li>Верные ответы заполняют судоку правильно: в каждой строке, столбце и блоке 3×3 — цифры 1–9 без повторов.</li></ol>';
+     '<li>Верные ответы заполняют судоку правильно: в каждой строке, столбце и блоке 3×3 — цифры 1–9 без повторов.</li>'+
+     '<li>Подсчёт баллов: правильно заполненное судоку при незаполненном бланке ответов — <span class="pts p0">0 баллов</span>; '+
+     'правильный бланк при незаполненном судоку — <span class="pts p12">12 баллов</span>; '+
+     'правильно решённые и бланк, и судоку — <span class="pts p24">24 балла</span>.</li></ol>';
   h+='<h2>Игровое поле</h2>'+gridHTML(false)+'<div id="win" class="win no-print" hidden>Судоку собрано верно!</div>';
   h+='<h2>Бланк ответов</h2><table class="form"><tr><th>№</th><th>Ответ (слово / число)</th><th>Цифра</th></tr>';
   for(var i=1;i<=12;i++) h+='<tr><td>'+i+'</td><td></td><td></td></tr>';
@@ -231,7 +251,10 @@ function render(){
       h+='<tr><td>'+q.n+'</td><td>'+q.answer+'</td><td>'+q.digit+'</td><td>'+cell[q.n]+'</td></tr>';
     });
     h+='</table><h2>Решённое судоку</h2>'+gridHTML(true)+
-       '<p style="font-size:13px">Судить по бланкам (слова/числа), а не по итоговой сетке: неверное слово той же длины даёт верную цифру.</p></div>';
+       '<p style="font-size:13px">Судить по бланкам (слова/числа), а не по итоговой сетке: неверное слово той же длины даёт верную цифру.</p>'+
+       '<p style="font-size:13px"><b>Баллы:</b> верно судоку без бланка — <span class="pts p0">0</span>; '+
+       'верный бланк без судоку — <span class="pts p12">12</span>; '+
+       'верные бланк и судоку — <span class="pts p24">24</span>.</p></div>';
   }
   document.getElementById('app').innerHTML=h;
   bindCells(); bindImgs(); updateCounter();
